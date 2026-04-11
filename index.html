@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>EvolveFit | Seu treino inteligente diário</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            color: #edf2ff;
+            line-height: 1.5;
+        }
+
+        /* Dark premium theme */
+        :root {
+            --bg-dark: #000000;
+            --bg-card: #0f0f14;
+            --bg-elevated: #1a1a20;
+            --border-subtle: #2a2a30;
+            --neon-blue: #00f0ff;
+            --neon-green: #0aff9d;
+            --neon-glow: 0 0 10px rgba(0, 240, 255, 0.5);
+            --gray-text: #b0b3c0;
+        }
+
+        .app-container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            box-shadow: 0 0 40px rgba(0,0,0,0.8);
+            position: relative;
+        }
+
+        /* Para desktop, centralizar e dar largura fixa estilo app */
+        @media (min-width: 768px) {
+            body {
+                background: #050508;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+            .app-container {
+                margin: 20px auto;
+                border-radius: 32px;
+                overflow: hidden;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,240,255,0.2);
+            }
+        }
+
+        /* Scroll suave */
+        .screen {
+            padding: 20px 20px 32px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .active-screen {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-card);
+            border-radius: 28px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-subtle);
+            transition: all 0.2s;
+        }
+
+        .btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--neon-blue);
+            color: white;
+            padding: 14px 20px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: var(--neon-blue);
+            border: none;
+            color: #000;
+            box-shadow: 0 0 12px rgba(0,240,255,0.5);
+        }
+
+        .btn-primary:hover {
+            transform: scale(0.98);
+            background: #00d4e6;
+        }
+
+        .btn-outline {
+            background: transparent;
+        }
+
+        input, select {
+            background: #121218;
+            border: 1px solid #2c2c34;
+            padding: 14px 16px;
+            border-radius: 24px;
+            color: white;
+            font-family: inherit;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        label {
+            font-size: 0.8rem;
+            color: var(--gray-text);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .goal-chip {
+            background: #1a1a22;
+            padding: 10px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            flex: 1;
+            text-align: center;
+        }
+
+        .goal-chip.selected {
+            background: var(--neon-blue);
+            color: black;
+            font-weight: bold;
+            box-shadow: var(--neon-glow);
+        }
+
+        .progress-bar-bg {
+            background: #26262e;
+            border-radius: 20px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: var(--neon-green);
+            width: 0%;
+            height: 100%;
+        }
+
+        .streak-fire {
+            color: #ffaa44;
+        }
+
+        .motivation-text {
+            font-style: italic;
+            background: rgba(10,255,157,0.1);
+            padding: 12px;
+            border-radius: 24px;
+            border-left: 3px solid var(--neon-green);
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            margin-bottom: 12px;
+        }
+
+        .neon-text {
+            color: var(--neon-blue);
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 16px;
+            color: #444;
+        }
+
+        .timer-btn {
+            background: #1f2937;
+            border-radius: 40px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+        }
+
+        /* Simples responsivo */
+        @media (max-width: 500px) {
+            .screen {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appRoot">
+    <!-- Tela de cadastro inicial (essencial) -->
+    <div id="registerScreen" class="screen active-screen">
+        <div style="text-align: center; margin: 30px 0 20px;">
+            <i class="fas fa-dumbbell" style="font-size: 3rem; color: #00f0ff;"></i>
+            <h1 style="font-size: 2rem;">EvolveFit</h1>
+            <p>Seu treino inteligente com IA</p>
+        </div>
+        <div class="card">
+            <h3>Cadastro completo</h3>
+            <input type="text" id="regName" placeholder="Nome completo">
+            <input type="number" id="regAge" placeholder="Idade">
+            <input type="number" id="regHeight" placeholder="Altura (cm)">
+            <input type="number" id="regWeight" placeholder="Peso (kg)">
+            <select id="regGender">
+                <option value="masculino">Masculino</option>
+                <option value="feminino">Feminino</option>
+            </select>
+            <select id="regLevel">
+                <option value="iniciante">Iniciante</option>
+                <option value="intermediario">Intermediário</option>
+                <option value="avancado">Avançado</option>
+            </select>
+            <button id="saveUserBtn" class="btn btn-primary"><i class="fas fa-check-circle"></i> Começar jornada</button>
+        </div>
+    </div>
+
+    <!-- Dashboard principal (Home) -->
+    <div id="homeScreen" class="screen">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 id="greetingText">Pronto para evoluir hoje?</h2>
+            <i class="fas fa-user-circle" style="font-size: 2rem; color: #00f0ff;" id="profileIcon"></i>
+        </div>
+        <div class="card">
+            <div><i class="fas fa-calendar-alt neon-text"></i> <strong>Treino do dia</strong></div>
+            <p id="workoutOfDayName">Carregando...</p>
+            <div class="flex-row" style="justify-content: space-between; margin-top: 12px;">
+                <span><i class="fas fa-fire"></i> <span id="kcalEstimate">0</span> kcal</span>
+                <span><i class="fas fa-chart-line"></i> Progresso semanal: <span id="weeklyProgress">0</span>%</span>
+            </div>
+            <div class="progress-bar-bg mt-2"><div id="weeklyProgressFill" class="progress-fill" style="width:0%"></div></div>
+            <button id="startWorkoutBtn" class="btn btn-primary" style="margin-top: 16px;"><i class="fas fa-play"></i> Iniciar treino</button>
+        </div>
+        <div class="card motivation-text" id="motivationMsg">🔥 “Consistência leva à perfeição.”</div>
+        <div class="card" style="display: flex; justify-content: space-between;">
+            <div><i class="fas fa-brain"></i> IMC: <span id="imcValue">--</span></div>
+            <div><i class="fas fa-utensils"></i> Calorias: <span id="dailyKcal">0</span> kcal</div>
+            <div><i class="fas fa-bolt streak-fire"></i> Streak: <span id="streakDays">0</span>🔥</div>
+        </div>
+    </div>
+
+    <!-- Tela de treino do dia (Daily Workout) -->
+    <div id="workoutScreen" class="screen">
+        <h2><i class="fas fa-dumbbell"></i> Treino de hoje</h2>
+        <div id="exercisesList"></div>
+        <div class="card">
+            <div><i class="fas fa-hourglass-half"></i> Timer descanso: <span id="timerDisplay">00:00</span></div>
+            <button id="resetTimerBtn" class="btn-outline btn" style="margin-top: 8px;">Iniciar descanso (60s)</button>
+        </div>
+        <button id="completeWorkoutBtn" class="btn btn-primary"><i class="fas fa-check-double"></i> Concluir treino</button>
+        <div id="aiAdjustMsg" style="margin-top: 12px; font-size: 0.8rem; color: #0aff9d;"></div>
+    </div>
+
+    <!-- Tela de rotina semanal -->
+    <div id="routineScreen" class="screen">
+        <h2>Rotina semanal</h2>
+        <div id="weeklyRoutine"></div>
+    </div>
+
+    <!-- Tela alimentação -->
+    <div id="nutritionScreen" class="screen">
+        <h2>Plano alimentar</h2>
+        <div class="card"><span id="macroInfo"></span></div>
+        <div class="card"><h3>Exemplo de refeições</h3><div id="mealPlan"></div></div>
+    </div>
+
+    <!-- Tela evolução gráficos -->
+    <div id="progressScreen" class="screen">
+        <h2>Evolução</h2>
+        <canvas id="weightChart" width="400" height="200" style="max-height: 200px;"></canvas>
+        <div class="card"><span id="historyLog">Histórico de treinos: </span></div>
+    </div>
+
+    <!-- Tela perfil -->
+    <div id="profileScreen" class="screen">
+        <h2>Meu perfil</h2>
+        <div class="card" id="profileInfo"></div>
+        <select id="editGoalSelect"><option value="hipertrofia">Hipertrofia</option><option value="emagrecimento">Emagrecimento</option><option value="condicionamento">Condicionamento</option><option value="qualidade">Qualidade de vida</option></select>
+        <button id="updateGoalBtn" class="btn btn-primary">Alterar objetivo</button>
+        <button id="logoutBtn" class="btn-outline btn">Sair / Trocar conta</button>
+    </div>
+
+    <!-- Bottom Navbar -->
+    <div style="display: flex; justify-content: space-around; background: #0a0a0f; border-top: 1px solid #222; padding: 12px 0;">
+        <i class="fas fa-home nav-icon" data-screen="home" style="font-size: 1.8rem; color: #00f0ff;"></i>
+        <i class="fas fa-calendar-week nav-icon" data-screen="routine" style="font-size: 1.8rem; color: #aaa;"></i>
+        <i class="fas fa-utensils nav-icon" data-screen="nutrition" style="font-size: 1.8rem; color: #aaa;"></i>
+        <i class="fas fa-chart-line nav-icon" data-screen="progress" style="font-size: 1.8rem; color: #aaa;"></i>
+        <i class="fas fa-user nav-icon" data-screen="profile" style="font-size: 1.8rem; color: #aaa;"></i>
+    </div>
+    <footer>EvolveFit — IA adapta treinos e dieta</footer>
+</div>
+
+<script>
+    // ---------- APP STATE ----------
+    let user = null;
+    let goal = "hipertrofia"; // padrão
+    let workoutLog = []; // historico concluidos
+    let streak = 0;
+    let lastWorkoutDate = null;
+    let weeklyCompleted = 0;
+    let weightHistory = []; // para gráfico
+    let currentWorkoutExercises = [];
+    let timerInterval = null;
+    let chartInstance = null;
+
+    // Motivações
+    const quotes = ["🔥 Você é mais forte que seus obstáculos.", "💪 Cada treino é um passo para o melhor de você.", "🏆 A consistência vence o talento.", "⚡ Evolução diária, resultado eterno.", "🧠 Seu corpo alcança o que sua mente acredita."];
+
+    function updateMotivation() {
+        const quoteDiv = document.getElementById("motivationMsg");
+        if(quoteDiv) quoteDiv.innerHTML = `<i class="fas fa-quote-left"></i> ${quotes[Math.floor(Math.random() * quotes.length)]}`;
+    }
+
+    // Calcular IMC e calorias base
+    function calculateIMC(weight, heightCm){
+        let h = heightCm/100;
+        return (weight / (h*h)).toFixed(1);
+    }
+
+    function calculateCalories(weight, height, age, gender, level, goalType){
+        let tmb = (gender === 'masculino') ? (10 * weight + 6.25 * height - 5 * age + 5) : (10 * weight + 6.25 * height - 5 * age - 161);
+        let factor = level === 'iniciante' ? 1.375 : (level === 'intermediario' ? 1.55 : 1.725);
+        let tdee = tmb * factor;
+        if(goalType === 'emagrecimento') tdee -= 400;
+        else if(goalType === 'hipertrofia') tdee += 350;
+        return Math.round(tdee);
+    }
+
+    function generateMacros(cal, goalType){
+        let protein = 0, carbs = 0, fat = 0;
+        if(goalType === 'hipertrofia'){ protein = 2.0; carbs = 4.0; fat = 1.0; }
+        else if(goalType === 'emagrecimento'){ protein = 2.2; carbs = 2.5; fat = 0.8; }
+        else { protein = 1.6; carbs = 3.5; fat = 0.9; }
+        let proteinG = Math.round((protein * (user?.weight || 70)));
+        let carbG = Math.round((carbs * (user?.weight || 70)));
+        let fatG = Math.round((fat * (user?.weight || 70)));
+        return { proteinG, carbG, fatG };
+    }
+
+    // Gerar treino do dia baseado no nível, objetivo, e histórico simples
+    function generateWorkout(level, goalType){
+        let exercises = [];
+        let pushPull = ["Supino reto", "Desenvolvimento", "Paralelas"];
+        let legs = ["Agachamento", "Leg press", "Cadeira extensora"];
+        let pull = ["Puxada frontal", "Remada curvada", "Rosca direta"];
+        let intensity = (level === 'avancado') ? 4 : (level === 'intermediario') ? 3 : 2;
+        let sets = (level === 'avancado') ? 4 : 3;
+        let reps = (goalType === 'hipertrofia') ? "8-12" : (goalType === 'emagrecimento') ? "12-15" : "10-12";
+        let selected = [];
+        if(goalType === 'hipertrofia') selected = [...pushPull.slice(0,2), ...legs.slice(0,2), ...pull.slice(0,2)];
+        else if(goalType === 'emagrecimento') selected = [...pushPull, ...legs, ...pull];
+        else selected = ["Supino", "Agachamento", "Remada", "Desenvolvimento", "Stiff"];
+        selected = selected.slice(0, intensity+2);
+        exercises = selected.map(ex => ({ name: ex, sets: sets, reps: reps, weight: (ex.includes("Agachamento")? 60 : 40) + (user?.level === 'avancado' ? 20 : 0) }));
+        return exercises;
+    }
+
+    function saveUserData(){
+        if(user) localStorage.setItem("evolveUser", JSON.stringify({user, goal, streak, lastWorkoutDate, weightHistory, workoutLog}));
+    }
+
+    function loadUserData(){
+        let data = localStorage.getItem("evolveUser");
+        if(data){
+            let obj = JSON.parse(data);
+            user = obj.user; goal = obj.goal; streak = obj.streak || 0; lastWorkoutDate = obj.lastWorkoutDate; weightHistory = obj.weightHistory || []; workoutLog = obj.workoutLog || [];
+            return true;
+        }
+        return false;
+    }
+
+    function refreshUI(){
+        if(!user) return;
+        document.getElementById("greetingText").innerText = `Olá, ${user.name.split(" ")[0]}! Pronto para evoluir?`;
+        let imc = calculateIMC(user.weight, user.height);
+        document.getElementById("imcValue").innerText = imc;
+        let cal = calculateCalories(user.weight, user.height, user.age, user.gender, user.level, goal);
+        document.getElementById("dailyKcal").innerText = cal;
+        // Progresso semanal simulado baseado em quantos treinos essa semana
+        let weekProgress = Math.min(100, (weeklyCompleted / 4) * 100);
+        document.getElementById("weeklyProgress").innerText = Math.floor(weekProgress);
+        document.getElementById("weeklyProgressFill").style.width = `${weekProgress}%`;
+        document.getElementById("streakDays").innerText = streak;
+        let kcalEst = Math.round(cal * 0.25);
+        document.getElementById("kcalEstimate").innerText = kcalEst;
+        let todayWorkout = generateWorkout(user.level, goal);
+        document.getElementById("workoutOfDayName").innerText = todayWorkout.slice(0,2).map(e=>e.name).join(", ")+"...";
+        updateMotivation();
+        // macros perfil
+        let macros = generateMacros(cal, goal);
+        document.getElementById("macroInfo").innerHTML = `<i class="fas fa-drumstick-bite"></i> Proteína: ${macros.proteinG}g &nbsp;| <i class="fas fa-bread-slice"></i> Carb: ${macros.carbG}g &nbsp;| <i class="fas fa-oil-can"></i> Gordura: ${macros.fatG}g <br> 🔥 Calorias diárias: ${cal} kcal`;
+        let mealPlanHtml = getMealPlanByGoal(goal, cal);
+        document.getElementById("mealPlan").innerHTML = mealPlanHtml;
+        // perfil info
+        document.getElementById("profileInfo").innerHTML = `<strong>${user.name}</strong><br>Idade: ${user.age} | ${user.gender}<br>Altura: ${user.height}cm | Peso: ${user.weight}kg<br>Nível: ${user.level}<br>Objetivo: ${goalTranslate(goal)}<br>IMC: ${imc}`;
+        document.getElementById("editGoalSelect").value = goal;
+        updateWeeklyRoutineDisplay();
+        drawChart();
+        updateHistoryLog();
+    }
+
+    function goalTranslate(g){
+        if(g==='hipertrofia') return "Hipertrofia 💪";
+        if(g==='emagrecimento') return "Emagrecimento 🔥";
+        if(g==='condicionamento') return "Condicionamento ⚡";
+        return "Qualidade de vida 🧘";
+    }
+
+    function getMealPlanByGoal(goalType, calories){
+        if(goalType === 'hipertrofia'){
+            return `<strong>Café:</strong> Ovos + aveia <br><strong>Almoço:</strong> Frango, arroz integral, feijão<br><strong>Jantar:</strong> Carne magra, batata doce<br><strong>Lanche:</strong> Whey + banana`;
+        } else if(goalType === 'emagrecimento'){
+            return `<strong>Café:</strong> Iogurte grego + granola<br><strong>Almoço:</strong> Salada + peixe grelhado<br><strong>Jantar:</strong> Sopa de legumes + frango<br><strong>Lanche:</strong> Castanhas + whey`;
+        } else {
+            return `<strong>Café:</strong> Panqueca de banana<br><strong>Almoço:</strong> Arroz, feijão, ovo<br><strong>Jantar:</strong> Legumes + tofu/frango<br><strong>Lanche:</strong> Frutas + pasta de amendoim`;
+        }
+    }
+
+    function updateWeeklyRoutineDisplay(){
+        let days = ["Segunda (Push)","Terça (Pull)","Quarta (Legs)","Quinta (Upper)","Sexta (Lower)","Sábado (Cardio)","Domingo (Descanso)"];
+        let todayIdx = new Date().getDay();
+        let html = `<div class="card">`;
+        days.forEach((day, idx) => {
+            let isToday = (idx+1 === todayIdx) || (todayIdx===0 && idx===6);
+            html += `<div style="display:flex; justify-content:space-between; margin:8px 0; padding:8px; border-bottom:1px solid #222;"><span>${day} ${isToday?"⭐":""}</span> <span>${weeklyCompleted>idx ? "✅" : "⏳"}</span></div>`;
+        });
+        html += `</div>`;
+        document.getElementById("weeklyRoutine").innerHTML = html;
+    }
+
+    function showWorkout(){
+        let exercises = generateWorkout(user.level, goal);
+        currentWorkoutExercises = exercises;
+        let html = "";
+        exercises.forEach((ex, i) => {
+            html += `<div class="card" style="margin-bottom:12px;"><strong>${ex.name}</strong> | ${ex.sets} séries x ${ex.reps} reps | ${ex.weight}kg</div>`;
+        });
+        document.getElementById("exercisesList").innerHTML = html;
+        document.getElementById("aiAdjustMsg").innerHTML = "🤖 IA: Treino adaptado com base no seu objetivo e nível.";
+    }
+
+    function completeWorkout(){
+        if(!currentWorkoutExercises.length) return;
+        workoutLog.push({date: new Date().toISOString(), exercises: currentWorkoutExercises.length});
+        weeklyCompleted = Math.min(7, weeklyCompleted+1);
+        let todayStr = new Date().toDateString();
+        if(lastWorkoutDate !== todayStr){
+            streak = (lastWorkoutDate && (new Date(lastWorkoutDate).getDate() === new Date().getDate()-1)) ? streak+1 : 1;
+            lastWorkoutDate = todayStr;
+        }
+        // ajuste simulado IA
+        let msg = "✅ Treino concluído! IA analisando desempenho... Próxima carga sugerida +5% nos principais exercícios.";
+        document.getElementById("aiAdjustMsg").innerHTML = msg;
+        saveUserData();
+        refreshUI();
+        alert("Treino finalizado! Evolução registrada.");
+        switchScreen('home');
+    }
+
+    function drawChart(){
+        let ctx = document.getElementById('weightChart').getContext('2d');
+        let labels = weightHistory.map((_,i)=>`Semana ${i+1}`);
+        let data = weightHistory.length ? weightHistory : [user.weight];
+        if(chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+            type: 'line',
+            data: { labels: labels, datasets: [{ label: 'Peso (kg)', data: data, borderColor: '#0aff9d', tension: 0.2 }] },
+            options: { responsive: true, maintainAspectRatio: true }
+        });
+        if(!weightHistory.length) weightHistory.push(user.weight);
+    }
+
+    function updateHistoryLog(){
+        let historyText = workoutLog.length ? `Últimos treinos: ${workoutLog.slice(-3).map(l=>new Date(l.date).toLocaleDateString()).join(", ")}` : "Nenhum treino registrado";
+        document.getElementById("historyLog").innerHTML = historyText;
+    }
+
+    function switchScreen(screenId){
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active-screen'));
+        document.getElementById(`${screenId}Screen`).classList.add('active-screen');
+        if(screenId === 'workout') showWorkout();
+        if(screenId === 'home') refreshUI();
+        if(screenId === 'progress') drawChart();
+    }
+
+    // Timer descanso
+    let timerSeconds = 0;
+    function startTimer(seconds){
+        if(timerInterval) clearInterval(timerInterval);
+        timerSeconds = seconds;
+        document.getElementById("timerDisplay").innerText = `${Math.floor(timerSeconds/60)}:${(timerSeconds%60).toString().padStart(2,'0')}`;
+        timerInterval = setInterval(()=>{
+            if(timerSeconds <=0){ clearInterval(timerInterval); document.getElementById("timerDisplay").innerText = "00:00"; }
+            else { timerSeconds--; document.getElementById("timerDisplay").innerText = `${Math.floor(timerSeconds/60)}:${(timerSeconds%60).toString().padStart(2,'0')}`; }
+        },1000);
+    }
+
+    // Eventos e inicialização
+    document.getElementById("saveUserBtn")?.addEventListener("click",()=>{
+        let name = document.getElementById("regName").value;
+        let age = parseInt(document.getElementById("regAge").value);
+        let height = parseInt(document.getElementById("regHeight").value);
+        let weight = parseInt(document.getElementById("regWeight").value);
+        let gender = document.getElementById("regGender").value;
+        let level = document.getElementById("regLevel").value;
+        if(!name || !age || !height || !weight){ alert("Preencha todos os campos"); return; }
+        user = { name, age, height, weight, gender, level };
+        goal = "hipertrofia";
+        streak = 0;
+        weeklyCompleted = 0;
+        weightHistory = [weight];
+        workoutLog = [];
+        lastWorkoutDate = null;
+        saveUserData();
+        refreshUI();
+        switchScreen('home');
+    });
+
+    document.getElementById("startWorkoutBtn")?.addEventListener("click",()=>{ switchScreen('workout'); });
+    document.getElementById("completeWorkoutBtn")?.addEventListener("click", completeWorkout);
+    document.getElementById("resetTimerBtn")?.addEventListener("click",()=>{ startTimer(60); });
+    document.getElementById("updateGoalBtn")?.addEventListener("click",()=>{ goal = document.getElementById("editGoalSelect").value; saveUserData(); refreshUI(); alert("Objetivo atualizado! Treinos ajustados."); });
+    document.getElementById("logoutBtn")?.addEventListener("click",()=>{ localStorage.removeItem("evolveUser"); location.reload(); });
+    document.querySelectorAll(".nav-icon").forEach(icon=>{
+        icon.addEventListener("click",()=>{ switchScreen(icon.getAttribute("data-screen")); });
+    });
+    document.getElementById("profileIcon")?.addEventListener("click",()=>{ switchScreen('profile'); });
+
+    if(loadUserData()){ refreshUI(); switchScreen('home'); updateMotivation(); }
+    setInterval(updateMotivation, 30000);
+</script>
+</body>
+</html>
