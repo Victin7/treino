@@ -1,4 +1,12 @@
-# EvolveFit
+<!-- topo:inicio -->
+<p align="center">
+  <img src="./.github/readme/banner.svg" alt="EvolveFit — Organize treinos de musculação e cardio e acompanhe sua evolução semana a semana." width="100%"/>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/HTML-000000?style=for-the-badge&logo=html5&logoColor=white" alt="HTML"/> <img src="https://img.shields.io/badge/CSS-000000?style=for-the-badge&logo=css3&logoColor=white" alt="CSS"/> <img src="https://img.shields.io/badge/JavaScript-000000?style=for-the-badge&logo=javascript&logoColor=white" alt="JavaScript"/> <img src="https://img.shields.io/badge/Chart.js-000000?style=for-the-badge&logo=chartdotjs&logoColor=white" alt="Chart.js"/>
+</p>
+<!-- topo:fim -->
 
 Web app para organizar treinos de academia (musculação e cardio) e acompanhar a evolução no dia a dia.
 
